@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Zhi+Mang+Xing&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Zhi Mang Xing", cursive;
+
+  --color-surface: #fbf5f0;
+  --color-primary: #8c4a00;
+  --color-primary-container: #f68f2b;
+  --color-secondary-container: #fecb32;
+  --color-on-secondary-container: #5a4400;
+  --color-tertiary-container: #7ab3ff;
+  --color-on-surface: #302e2b;
+  --color-surface-low: #f6f0ea;
+  --color-surface-container: #ede7e2;
+  --color-surface-high: #e7e1dc;
+  --color-surface-lowest: #ffffff;
+  --color-outline-variant: #b1aca8;
+
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-3xl: 3rem;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-on-surface font-sans;
+  }
+}
+
+.handwritten {
+  @apply font-hand;
+}
+
+.soft-shadow {
+  box-shadow: 0 4px 20px rgba(140, 74, 0, 0.05);
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
