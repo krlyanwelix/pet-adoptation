@@ -40,3 +40,17 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 2. `npm run start`
 
 `start` 会启动 Express，并托管 `dist` 目录以及 `/api` 接口。
+
+## 部署到 Vercel
+
+当前项目已经兼容 `Vite + Vercel Functions` 部署方式：
+
+1. 在 Vercel 导入 GitHub 仓库
+2. 保持默认的 Vite 构建识别
+3. 在 Vercel 项目环境变量中配置：
+   - `SUPABASE_URL`
+   - `SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+4. 重新部署
+
+前端静态资源会由 Vite 构建，`/api/*` 路由会由 `api/` 目录下的 Vercel Functions 提供。
