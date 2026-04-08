@@ -1,6 +1,6 @@
 import type { AdoptionPayload, Article, AuthUser, CommunityPost, Pet } from '@/src/types';
 
-const API_BASE = '/api';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '/api');
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
@@ -15,7 +15,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
     });
   } catch {
-    throw new Error('无法连接到后端服务，请确认本地 API 已启动。');
+    throw new Error('无法连接到后端服务，请确认服务器地址和运行状态。');
   }
 
   const payload = await response.json().catch(() => ({}));

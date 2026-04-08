@@ -15,7 +15,7 @@
 1. 安装依赖：`npm install`
 2. 项目根目录下准备 `.env`
 3. 在 Supabase SQL Editor 执行 [supabase/schema.sql](./supabase/schema.sql)
-4. 填入 `SUPABASE_URL`、`SUPABASE_ANON_KEY`、`SUPABASE_SERVICE_ROLE_KEY`
+4. 填入 `APP_URL`、`SUPABASE_URL`、`SUPABASE_ANON_KEY`、`SUPABASE_SERVICE_ROLE_KEY`
 5. 启动开发环境：`npm run dev`
 
 `npm run dev` 会同时启动：
@@ -29,6 +29,8 @@
 
 ```env
 PORT=3001
+APP_URL=http://localhost:3000,https://your-frontend.vercel.app
+VITE_API_BASE_URL=http://localhost:3001/api
 SUPABASE_URL=https://your-project-ref.supabase.co
 SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
@@ -43,14 +45,21 @@ SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 
 ## 部署到 Vercel
 
-当前项目已经兼容 `Vite + Vercel Functions` 部署方式：
+推荐使用“前端上 Vercel，后端单独部署到服务器”的方式：
 
 1. 在 Vercel 导入 GitHub 仓库
 2. 保持默认的 Vite 构建识别
 3. 在 Vercel 项目环境变量中配置：
-   - `SUPABASE_URL`
-   - `SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `VITE_API_BASE_URL=https://your-backend-domain/api`
 4. 重新部署
 
-前端静态资源会由 Vite 构建，`/api/*` 路由会由 `api/` 目录下的 Vercel Functions 提供。
+## 后端部署
+
+后端继续使用 `server/index.ts` 启动：
+
+1. 在服务器上配置 `.env`
+2. 确保 `APP_URL` 包含你的 Vercel 前端域名
+3. 运行 `npm install`
+4. 运行 `npm run start`
+
+前端请求会通过 `VITE_API_BASE_URL` 直接访问你的后端服务器。
