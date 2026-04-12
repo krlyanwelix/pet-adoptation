@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { insertRow, queryTable, signInWithPassword, signUpWithPassword, upsertRow } from './supabase.ts';
@@ -10,11 +11,40 @@ const rootDir = path.resolve(__dirname, '..');
 
 const app = express();
 const port = Number(process.env.PORT ?? 3001);
+const distDir = path.join(rootDir, 'dist');
+const distIndexPath = path.join(distDir, 'index.html');
+const shouldServeStatic = process.env.SERVE_STATIC !== 'false' && fs.existsSync(distIndexPath);
 
 const allowedOrigins = (process.env.APP_URL ?? '')
   .split(',')
   .map((value) => value.trim())
   .filter(Boolean);
+
+const defaultOriginPatterns = [
+  /^https?:\/\/localhost(?::\d+)?$/i,
+  /^https?:\/\/127\.0\.0\.1(?::\d+)?$/i,
+  /^https:\/\/.*\.vercel\.app$/i,
+];
+
+const escapeRegex = (value: string) => value.replace(/[|\\{}()[\]^$+?.]/g, '\\$&');
+
+const allowedOriginPatterns = allowedOrigins
+  .filter((origin) => origin.includes('*'))
+  .map((origin) => new RegExp(`^${escapeRegex(origin).replace(/\\\*/g, '.*')}$`, 'i'));
+
+const exactAllowedOrigins = allowedOrigins.filter((origin) => !origin.includes('*'));
+
+function isAllowedOrigin(origin: string) {
+  if (exactAllowedOrigins.includes(origin)) {
+    return true;
+  }
+
+  if (allowedOriginPatterns.some((pattern) => pattern.test(origin))) {
+    return true;
+  }
+
+  return defaultOriginPatterns.some((pattern) => pattern.test(origin));
+}
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
@@ -24,7 +54,7 @@ app.use((req, res, next) => {
     return;
   }
 
-  if (allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+  if (allowedOrigins.length === 0 || isAllowedOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
@@ -300,20 +330,29 @@ app.post('/api/newsletter', async (req, res) => {
   }
 });
 
-const distDir = path.join(rootDir, 'dist');
-app.use(express.static(distDir));
-app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api/')) {
-    next();
-    return;
-  }
-
-  res.sendFile(path.join(distDir, 'index.html'), (error) => {
-    if (error) {
-      res.status(404).send('Run npm run build before starting the production server.');
+if (shouldServeStatic) {
+  app.use(express.static(distDir));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) {
+      next();
+      return;
     }
+
+    res.sendFile(distIndexPath, (error) => {
+      if (error) {
+        res.status(404).send('Run npm run build before starting the production server.');
+      }
+    });
   });
-});
+} else {
+  app.get('/', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'pet-adoption-api',
+      message: 'Backend is running. Frontend static assets are not being served in this environment.',
+    });
+  });
+}
 
 app.listen(port, () => {
   console.log(`API server running on http://localhost:${port}`);

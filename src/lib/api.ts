@@ -1,6 +1,13 @@
 import type { AdoptionPayload, Article, AuthUser, CommunityPost, Pet } from '@/src/types';
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '/api');
+const AZURE_API_BASE = 'https://pet-adopt-api-linux-20260411.azurewebsites.net/api';
+
+const isLocalHost = (hostname: string) => hostname === 'localhost' || hostname === '127.0.0.1';
+
+const defaultApiBase =
+  typeof window !== 'undefined' && !isLocalHost(window.location.hostname) ? AZURE_API_BASE : '/api';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || defaultApiBase;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;

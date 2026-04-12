@@ -1,0 +1,16 @@
+node_modules
+dist
+.git
+.gitignore
+.vercel
+.env
+.env.*
+src
+api
+scripts
+supabase
+README.md
+index.html
+metadata.json
+tsconfig.json
+vite.config.ts
